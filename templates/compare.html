@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}Karşılaştır — Runaway{% endblock %}
+
+{% block content %}
+
+<h1>Yerleri Karşılaştır</h1>
+
+<p class="muted">
+    Aynı türdeki iki yeri değerlendirme kriterlerine göre karşılaştır.
+</p>
+
+<form method="GET" class="search-form">
+
+    <select name="first" required>
+
+        <option value="">Birinci Yer</option>
+
+        {% for place in places %}
+
+            <option value="{{ place.place_id }}"
+                {% if first and first.place_id == place.place_id %}
+                    selected
+                {% endif %}>
+
+                {{ place.name }} — {{ place_types[place.place_type] }}
+
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <select name="second" required>
+
+        <option value="">İkinci Yer</option>
+
+        {% for place in places %}
+
+            <option value="{{ place.place_id }}"
+                {% if second and second.place_id == place.place_id %}
+                    selected
+                {% endif %}>
+
+                {{ place.name }} — {{ place_types[place.place_type] }}
+
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <button>Karşılaştır</button>
+
+</form>
+
+{% macro comparison_table(rows, heading) %}
+
+    <h2>{{ heading }}</h2>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Kriter</th>
+                    <th>{{ first.name }}</th>
+                    <th>{{ second.name }}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in rows %}
+
+                    <tr>
+
+                        <td>{{ row.criterion_name }}</td>
+
+                        <td class="{% if row.place_1_score is not none and row.place_2_score is not none and row.place_1_score > row.place_2_score %}winner{% endif %}">
+
+                            {{ row.place_1_score if row.place_1_score is not none else '—' }}
+
+                        </td>
+
+                        <td class="{% if row.place_1_score is not none and row.place_2_score is not none and row.place_2_score > row.place_1_score %}winner{% endif %}">
+
+                            {{ row.place_2_score if row.place_2_score is not none else '—' }}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+{% endmacro %}
+
+{% if results %}
+
+    {{ comparison_table(results, 'Topluluk Karşılaştırması') }}
+
+{% elif first and second %}
+
+    <p class="muted">Gösterilebilecek topluluk karşılaştırması yok.</p>
+
+{% endif %}
+
+{% if personal_results %}
+
+    {{ comparison_table(personal_results, 'Kişisel Karşılaştırman') }}
+
+{% endif %}
+
+{% endblock %}

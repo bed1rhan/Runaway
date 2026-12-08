@@ -1,0 +1,225 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dünya Atlası — Runaway{% endblock %}
+
+{% block content %}
+
+<div class="atlas-masthead">
+    <span>GEOGRAPHICAL INDEX</span>
+    <span>{{ places|length }} RECORDS</span>
+</div>
+
+<h1>Dünya Atlası</h1>
+
+<div class="atlas-index">
+
+    <a href="/places">Tümü</a>
+    <a href="/places?type=country">Ülkeler</a>
+    <a href="/places?type=city">Şehirler</a>
+    <a href="/places?type=landmark">Turistik Noktalar</a>
+
+</div>
+
+<form method="GET" class="search-form">
+
+    <input name="search"
+           placeholder="Atlas içerisinde ara..."
+           value="{{ search }}">
+
+    <select name="type">
+
+        <option value="">Bütün Yerler</option>
+
+        {% for key, label in place_types.items() %}
+
+            <option value="{{ key }}"
+                {% if place_type == key %}selected{% endif %}>
+                {{ label }}
+            </option>
+
+        {% endfor %}
+
+    </select>
+
+    <button>Ara</button>
+
+</form>
+
+<div class="section-heading">
+
+    <h2>{{ places|length }} kayıt</h2>
+
+    <div class="actions">
+
+        <button class="secondary" onclick="setView('poster')">
+            Poster
+        </button>
+
+        <button class="secondary" onclick="setView('list')">
+            Liste
+        </button>
+
+        <button class="secondary" onclick="setView('map')">
+            Harita
+        </button>
+
+    </div>
+
+</div>
+
+<div id="mapView" style="display:none">
+
+    <div id="atlasMap" class="atlas-map"></div>
+
+    <div class="map-legend">
+
+        <span>
+            <i class="map-dot country"></i>
+            Ülkeler
+        </span>
+
+        <span>
+            <i class="map-dot city"></i>
+            Şehirler
+        </span>
+
+        <span>
+            <i class="map-dot landmark"></i>
+            Turistik Noktalar
+        </span>
+
+    </div>
+
+</div>
+
+<div id="posterView" class="poster-grid">
+
+    {% for place in places %}
+
+        <a class="poster-card"
+           href="/places/{{ place.place_id }}">
+
+            <div class="poster-frame">
+
+                <div class="image-fallback">
+                    {{ place.name[0] }}
+                </div>
+
+                <img src="{{ url_for('static', filename='images/' ~ place.place_id ~ '.jpg') }}"
+                     alt="{{ place.name }}"
+                     loading="lazy"
+                     onerror="this.hidden=true">
+
+                <span class="poster-number">
+                    {{ '%04d' | format(place.place_id) }}
+                </span>
+
+            </div>
+
+            <h3>{{ place.name }}</h3>
+
+            <div class="poster-meta">
+
+                <span>{{ place_types[place.place_type] }}</span>
+
+                <strong>
+                    {{ place.score if place.score is not none else '—' }}
+                </strong>
+
+            </div>
+
+            {% if not place.is_approved %}
+                <small class="muted">Onay bekliyor</small>
+            {% endif %}
+
+        </a>
+
+    {% else %}
+
+        <p>Aramana uygun kayıt bulunamadı.</p>
+
+    {% endfor %}
+
+</div>
+
+<div id="listView" class="table-wrap" style="display:none">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Kayıt No.</th>
+                <th>Yer</th>
+                <th>Tür</th>
+                <th>Puan</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for place in places %}
+
+                <tr>
+
+                    <td>{{ '%04d' | format(place.place_id) }}</td>
+
+                    <td>
+                        <a href="/places/{{ place.place_id }}">
+                            {{ place.name }}
+                        </a>
+                    </td>
+
+                    <td>{{ place_types[place.place_type] }}</td>
+
+                    <td>
+                        {{ place.score if place.score is not none else '—' }}
+                    </td>
+
+                    <td>
+                        {{ 'Onaylandı' if place.is_approved else 'Bekliyor' }}
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+
+function setView(view) {
+
+    document.getElementById("posterView").style.display =
+        view === "poster" ? "grid" : "none";
+
+    document.getElementById("listView").style.display =
+        view === "list" ? "block" : "none";
+
+    document.getElementById("mapView").style.display =
+        view === "map" ? "block" : "none";
+
+    if (view === "map") {
+
+        setTimeout(() => {
+
+            if (window.runawayAtlasMap) {
+                window.runawayAtlasMap.invalidateSize();
+            }
+
+        }, 100);
+    }
+
+    localStorage.setItem("atlasView", view);
+}
+
+setView(localStorage.getItem("atlasView") || "poster");
+
+</script>
+
+{% endblock %}

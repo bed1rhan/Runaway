@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}Yer Ekle — Runaway{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>Yeni Yer Ekle</h1>
+
+    <p class="muted">
+        Eklediğin yer yönetici onayından sonra herkese açılır.
+    </p>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Yer Adı</label>
+
+        <input name="name" maxlength="150" required>
+
+        <label>Yer Türü</label>
+
+        <select name="place_type" id="placeType" onchange="changeFields()">
+
+            <option value="country">Ülke</option>
+            <option value="city">Şehir</option>
+            <option value="landmark">Turistik Nokta</option>
+
+        </select>
+
+        <div id="countryFields">
+
+            <label>Kıta</label>
+
+            <select name="continent_id">
+
+                {% for continent in continents %}
+
+                    <option value="{{ continent.continent_id }}">
+                        {{ continent.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>ISO Ülke Kodu</label>
+            <input name="iso_code" maxlength="2" placeholder="TR">
+
+        </div>
+
+        <div id="cityFields" hidden>
+
+            <label>Bağlı Olduğu Ülke</label>
+
+            <select name="country_id">
+
+                {% for country in countries %}
+
+                    <option value="{{ country.place_id }}">
+                        {{ country.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_capital">
+                Başkent
+            </label>
+
+        </div>
+
+        <div id="landmarkFields" hidden>
+
+            <label>Bağlı Olduğu Şehir</label>
+
+            <select name="city_id">
+
+                {% for city in cities %}
+
+                    <option value="{{ city.place_id }}">
+                        {{ city.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <label>Turistik Nokta Türü</label>
+
+            <select name="type_id">
+
+                {% for type in landmark_types %}
+
+                    <option value="{{ type.type_id }}">
+                        {{ type.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <label>Açıklama</label>
+
+        <textarea name="description"></textarea>
+
+        <button type="submit">Yer Ekle</button>
+
+    </form>
+
+</div>
+
+<script>
+
+function changeFields() {
+
+    const type = document.getElementById("placeType").value;
+
+    document.getElementById("countryFields").hidden =
+        type !== "country";
+
+    document.getElementById("cityFields").hidden =
+        type !== "city";
+
+    document.getElementById("landmarkFields").hidden =
+        type !== "landmark";
+
+}
+
+changeFields();
+
+</script>
+
+{% endblock %}

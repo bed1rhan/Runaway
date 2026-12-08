@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block title %}Giriş Yap — Runaway{% endblock %}
+
+{% block content %}
+
+<div class="auth-card">
+
+    <h1>Giriş Yap</h1>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>Kullanıcı Adı</label>
+        <input name="username" required>
+
+        <label>Şifre</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">Giriş Yap</button>
+
+    </form>
+
+    <p>Hesabın yok mu? <a href="/register">Kayıt ol.</a></p>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ place.name }} — Değerlendirme{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>{{ place.name }}</h1>
+
+    <p class="muted">Ziyaretini kaydet ve değerlendir.</p>
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label>İlk Ziyaret Tarihi</label>
+
+        <input type="date"
+               name="first_visit_date"
+               max="{{ today }}"
+               value="{{ visit.first_visit_date if visit else today }}"
+               required>
+
+        <label>Son Ziyaret Tarihi</label>
+
+        <input type="date"
+               name="last_visit_date"
+               max="{{ today }}"
+               value="{{ visit.last_visit_date if visit else today }}"
+               required>
+
+        <label>Ziyaret Amacı</label>
+
+        <select name="purpose_id">
+
+            <option value="">Belirtilmedi</option>
+
+            {% for purpose in purposes %}
+
+                <option value="{{ purpose.purpose_id }}"
+                    {% if visit and visit.purpose_id == purpose.purpose_id %}
+                        selected
+                    {% endif %}>
+
+                    {{ purpose.name }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label>Özel Notlar</label>
+
+        <textarea name="notes"
+                  placeholder="Yalnızca senin görebileceğin notlar...">{{ visit.notes or '' if visit else '' }}</textarea>
+
+        <h2>Değerlendirme Kriterleri</h2>
+
+        <p class="muted">Her kriter için 0 ile 10 arasında puan ver.</p>
+
+        {% for criterion in criteria %}
+
+            <div class="score-input">
+
+                <label>{{ criterion.name }}</label>
+
+                <input type="number"
+                       name="score_{{ criterion.criterion_id }}"
+                       min="0"
+                       max="10"
+                       step="0.1"
+                       value="{{ saved_ratings.get(criterion.criterion_id, '') }}"
+                       required>
+
+            </div>
+
+        {% endfor %}
+
+        <label>Herkese Açık Yorum</label>
+
+        <textarea name="comment"
+                  maxlength="1000"
+                  placeholder="Bu yer hakkında ne düşünüyorsun?">{{ review.comment or '' if review else '' }}</textarea>
+
+        <button type="submit">Değerlendirmeyi Kaydet</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

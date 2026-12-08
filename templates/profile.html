@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }} — Runaway Passport{% endblock %}
+
+{% block content %}
+
+<div class="passport">
+
+    <div class="passport-heading">
+
+        <span>RUNAWAY / PERSONAL PASSPORT</span>
+
+        <span>
+            NO. {{ '%06d' | format(user.user_id) }}
+        </span>
+
+    </div>
+
+    <div class="passport-identity">
+
+        <div class="passport-avatar">
+            {{ (user.display_name or user.username)[0] | upper }}
+        </div>
+
+        <div>
+
+            <span class="eyebrow">PASSPORT HOLDER</span>
+
+            <h1>{{ user.display_name or user.username }}</h1>
+
+            <p class="muted">@{{ user.username }}</p>
+
+            <span class="eyebrow">
+                ISSUE DATE / {{ user.created_at.strftime('%d.%m.%Y') }}
+            </span>
+
+            <p>{{ user.bio or '' }}</p>
+
+        </div>
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <strong>{{ statistics.visited_countries }}</strong>
+            <span>Ülke</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ statistics.visited_cities }}</strong>
+            <span>Şehir</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ statistics.visited_landmarks }}</strong>
+            <span>Turistik Nokta</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ statistics.total_reviews }}</strong>
+            <span>Değerlendirme</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ statistics.total_favorites }}</strong>
+            <span>Favori</span>
+        </div>
+
+        <div class="stat-card">
+            <strong>{{ statistics.total_wishlist }}</strong>
+            <span>İstek Listesi</span>
+        </div>
+
+    </div>
+
+    <span class="eyebrow">IMMIGRATION / VISITED COUNTRIES</span>
+
+    <div class="stamp-grid">
+
+        {% for visit in visits if visit.place_type == 'country' %}
+
+            <a class="stamp"
+               href="/places/{{ visit.place_id }}">
+
+                <span>RUNAWAY</span>
+
+                <strong>{{ visit.name }}</strong>
+
+                <span>VISITED</span>
+
+                <small>
+                    {{ visit.first_visit_date.strftime('%d.%m.%Y') }}
+                </small>
+
+            </a>
+
+        {% else %}
+
+            <p class="muted">Henüz ziyaret damgası bulunmuyor.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% if session.get('user_id') == user.user_id %}
+
+    <details class="panel">
+
+        <summary>Pasaport Bilgilerini Düzenle</summary>
+
+        <form method="POST" action="/profile/edit">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <label>Görünen İsim</label>
+
+            <input name="display_name"
+                   maxlength="100"
+                   value="{{ user.display_name or user.username }}"
+                   required>
+
+            <label>Biyografi</label>
+
+            <textarea name="bio"
+                      maxlength="500">{{ user.bio or '' }}</textarea>
+
+            <button>Kaydet</button>
+
+        </form>
+
+    </details>
+
+{% endif %}
+
+<div class="section-heading">
+
+    <h2>Kişisel dünya atlası</h2>
+
+    <span class="eyebrow">TERRITORIES EXPLORED</span>
+
+</div>
+
+<div id="passportMap"
+     class="passport-map"
+     data-username="{{ user.username }}">
+</div>
+
+<div class="map-legend">
+
+    <span>
+        <i class="map-dot visited"></i>
+        Ziyaret edilen ülkeler
+    </span>
+
+    <span>
+        <i class="map-dot unvisited"></i>
+        Henüz ziyaret edilmeyen ülkeler
+    </span>
+
+    <span>
+        <i class="map-dot city"></i>
+        Ziyaret edilen şehirler
+    </span>
+
+    <span>
+        <i class="map-dot landmark"></i>
+        Ziyaret edilen noktalar
+    </span>
+
+</div>
+
+<div class="section-heading">
+    <h2>Ziyaret günlüğü</h2>
+    <span class="eyebrow">{{ visits|length }} RECORDS</span>
+</div>
+
+<div class="table-wrap">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Yer</th>
+                <th>Tür</th>
+                <th>İlk Ziyaret</th>
+                <th>Son Ziyaret</th>
+                <th>Puan</th>
+                <th>Kayıt</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for visit in visits %}
+
+                <tr>
+
+                    <td>
+                        <a href="/places/{{ visit.place_id }}">
+                            {{ visit.name }}
+                        </a>
+                    </td>
+
+                    <td>{{ place_types[visit.place_type] }}</td>
+
+                    <td>{{ visit.first_visit_date }}</td>
+
+                    <td>{{ visit.last_visit_date }}</td>
+
+                    <td>
+                        {{ visit.score if visit.score is not none else '—' }}
+                    </td>
+
+                    <td>
+                        {{ 'Otomatik' if visit.is_automatic else 'Manuel' }}
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% macro collection(items) %}
+
+    <div class="poster-grid">
+
+        {% for place in items %}
+
+            <a class="poster-card"
+               href="/places/{{ place.place_id }}">
+
+                <div class="poster-frame">
+
+                    <div class="image-fallback">
+                        {{ place.name[0] }}
+                    </div>
+
+                    <img src="{{ url_for('static', filename='images/' ~ place.place_id ~ '.jpg') }}"
+                         alt="{{ place.name }}"
+                         loading="lazy"
+                         onerror="this.hidden=true">
+
+                </div>
+
+                <h3>{{ place.name }}</h3>
+
+                <div class="poster-meta">
+                    {{ place_types[place.place_type] }}
+                </div>
+
+            </a>
+
+        {% else %}
+
+            <p class="muted">Henüz kayıt bulunmuyor.</p>
+
+        {% endfor %}
+
+    </div>
+
+{% endmacro %}
+
+<div class="section-heading">
+    <h2>Favori koleksiyonu</h2>
+</div>
+
+{{ collection(favorites) }}
+
+<div class="section-heading">
+    <h2>Bir gün, bir yerde.</h2>
+    <span class="eyebrow">WISHLIST</span>
+</div>
+
+{{ collection(wishlist) }}
+
+{% endblock %}

@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block title %}Runaway — Kişisel Dünya Atlası{% endblock %}
+
+{% block content %}
+
+<div class="atlas-masthead">
+    <span>THE WORLD ARCHIVE</span>
+    <span>VOL. 01 / EST. 2026</span>
+</div>
+
+{% if popular_places %}
+
+    {% set featured = popular_places[0] %}
+
+    <section class="featured-place">
+
+        <a class="featured-image"
+           href="/places/{{ featured.place_id }}">
+
+            <div class="image-fallback">
+                {{ featured.name[0] }}
+            </div>
+
+            <img src="{{ url_for('static', filename='images/' ~ featured.place_id ~ '.jpg') }}"
+                 alt="{{ featured.name }}"
+                 onerror="this.hidden=true">
+
+        </a>
+
+        <div class="featured-info">
+
+            <span class="eyebrow">
+                ATLAS / {{ place_types[featured.place_type] }}
+            </span>
+
+            <h1>{{ featured.name }}</h1>
+
+            <div class="featured-score">
+                {{ featured.score if featured.score is not none else '—' }}
+                <small>/ 10</small>
+            </div>
+
+            <p class="muted">Topluluğun öne çıkan yerlerinden.</p>
+
+            <a href="/places/{{ featured.place_id }}">
+                Atlas kaydını incele →
+            </a>
+
+        </div>
+
+    </section>
+
+{% endif %}
+
+<div class="atlas-index">
+
+    {% for type in ['country', 'city', 'landmark'] %}
+
+        {% for item in statistics if item.place_type == type %}
+
+            <a href="/places?type={{ type }}">
+
+                <span>
+                    <strong>{{ item.total }}</strong>
+                    {{ place_types[type] | upper }}
+                </span>
+
+            </a>
+
+        {% endfor %}
+
+    {% endfor %}
+
+</div>
+
+<div class="section-heading">
+    <h2>Dünyadan seçkiler</h2>
+    <a href="/places">ATLASI AÇ →</a>
+</div>
+
+<div class="poster-grid">
+
+    {% for place in popular_places[1:] %}
+
+        <a class="poster-card"
+           href="/places/{{ place.place_id }}">
+
+            <div class="poster-frame">
+
+                <div class="image-fallback">
+                    {{ place.name[0] }}
+                </div>
+
+                <img src="{{ url_for('static', filename='images/' ~ place.place_id ~ '.jpg') }}"
+                     alt="{{ place.name }}"
+                     loading="lazy"
+                     onerror="this.hidden=true">
+
+                <span class="poster-number">
+                    NO. {{ '%04d' | format(place.place_id) }}
+                </span>
+
+            </div>
+
+            <h3>{{ place.name }}</h3>
+
+            <div class="poster-meta">
+
+                <span>{{ place_types[place.place_type] }}</span>
+
+                <strong>
+                    {{ place.score if place.score is not none else '—' }}
+                </strong>
+
+            </div>
+
+        </a>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

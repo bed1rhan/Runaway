@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}Yönetim — Runaway{% endblock %}
+
+{% block content %}
+
+<h1>Yönetim Paneli</h1>
+
+<h2>Onay Bekleyen Yerler ({{ pending|length }})</h2>
+
+{% for place in pending %}
+
+    <div class="panel">
+
+        <h3>{{ place.name }}</h3>
+
+        <p>{{ place_types[place.place_type] }}</p>
+
+        <p class="muted">
+            Öneren: {{ place.username or 'Bilinmiyor' }}
+        </p>
+
+        <div class="actions">
+
+            <a class="button secondary"
+               href="/places/{{ place.place_id }}">
+                İncele
+            </a>
+
+            <form method="POST"
+                  action="/admin/approve/{{ place.place_id }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button>Onayla</button>
+
+            </form>
+
+            <form method="POST"
+                  action="/admin/reject/{{ place.place_id }}"
+                  onsubmit="return confirm('Yer önerisi silinsin mi?')">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <button class="danger">Reddet</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+{% else %}
+
+    <p class="muted">Onay bekleyen yer bulunmuyor.</p>
+
+{% endfor %}
+
+{% endblock %}

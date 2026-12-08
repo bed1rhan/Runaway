@@ -1,0 +1,231 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ place.name }} — Runaway{% endblock %}
+
+{% block content %}
+
+<div class="atlas-masthead">
+
+    <span>
+        ATLAS / {{ place_types[place.place_type] | upper }}
+    </span>
+
+    <span>
+        RECORD NO. {{ '%04d' | format(place.place_id) }}
+    </span>
+
+</div>
+
+<img class="location-cover"
+     src="{{ url_for('static', filename='images/' ~ place.place_id ~ '.jpg') }}"
+     alt="{{ place.name }}"
+     onerror="this.style.display='none'">
+
+<div id="photoCredit"
+     class="photo-credit"
+     data-place-id="{{ place.place_id }}"
+     hidden>
+</div>
+
+<a href="/places" class="muted">← Keşfet</a>
+
+<section class="detail-header">
+
+    <span class="eyebrow">
+        {{ place_types[place.place_type] }}
+    </span>
+
+    <h1>{{ place.name }}</h1>
+
+    {% if parent %}
+        <a href="/places/{{ parent.place_id }}">
+            {{ parent.name }}
+        </a>
+    {% endif %}
+
+    <p>{{ place.description or '' }}</p>
+
+    {% if not place.is_approved %}
+        <p class="muted">Yönetici onayı bekleniyor.</p>
+    {% endif %}
+
+</section>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <strong>
+            {{ place.score if place.score is not none else '—' }}
+        </strong>
+        <span>Topluluk Puanı</span>
+    </div>
+
+    {% if place.place_type == 'country' %}
+
+        <div class="stat-card">
+            <strong>
+                {{ city_score if city_score is not none else '—' }}
+            </strong>
+            <span>Şehirlerden Türetilen Puan</span>
+        </div>
+
+    {% endif %}
+
+    <div class="stat-card">
+        <strong>{{ reviews|length }}</strong>
+        <span>Değerlendirme</span>
+    </div>
+
+</div>
+
+{% if session.get('user_id') %}
+
+<div class="actions">
+
+    <a class="button" href="/visit/{{ place.place_id }}">
+        {% if visit %}
+            Ziyareti Düzenle
+        {% else %}
+            Ziyaret Ekle
+        {% endif %}
+    </a>
+
+    <form method="POST" action="/favorite/{{ place.place_id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <button class="secondary">
+            {{ 'Favoriden Çıkar' if favorite else 'Favorilere Ekle' }}
+        </button>
+    </form>
+
+    <form method="POST" action="/wishlist/{{ place.place_id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <button class="secondary">
+            {{ 'Listeden Çıkar' if wished else 'İstek Listesine Ekle' }}
+        </button>
+    </form>
+
+    {% if visit %}
+
+        <form method="POST"
+              action="/visit/{{ place.place_id }}/delete"
+              onsubmit="return confirm('Ziyaret ve değerlendirme silinsin mi?')">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <button class="danger">Ziyareti Sil</button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% if visit %}
+
+    <div class="panel">
+        <h3>Senin Ziyaretin</h3>
+
+        <p>İlk ziyaret: {{ visit.first_visit_date }}</p>
+        <p>Son ziyaret: {{ visit.last_visit_date }}</p>
+        <p>{{ visit.notes or '' }}</p>
+
+        {% if visit.is_automatic %}
+            <span class="muted">Otomatik ziyaret kaydı</span>
+        {% endif %}
+    </div>
+
+{% endif %}
+
+{% endif %}
+
+{% if criteria %}
+
+<h2>Kriter Puanları</h2>
+
+<div class="panel">
+
+    {% for criterion in criteria %}
+
+        <div class="rating-row">
+
+            <span>{{ criterion.name }}</span>
+
+            <div class="progress">
+                <div style="width: {{ criterion.score * 10 }}%"></div>
+            </div>
+
+            <strong>{{ criterion.score }}</strong>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+{% if children %}
+
+<h2>Keşfedilecek Yerler</h2>
+
+<div class="card-grid">
+
+    {% for child in children %}
+
+        <a class="place-card" href="/places/{{ child.place_id }}">
+            <h3>{{ child.name }}</h3>
+        </a>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<h2>Değerlendirmeler</h2>
+
+{% for review in reviews %}
+
+    <article class="panel">
+
+        <a href="/profile/{{ review.username }}">
+            <strong>{{ review.display_name or review.username }}</strong>
+        </a>
+
+        <span class="score small">
+            {{ review.score if review.score is not none else '—' }}
+        </span>
+
+        <p>{{ review.comment or '' }}</p>
+
+        <small class="muted">
+            {{ review.created_at.strftime('%d.%m.%Y') }}
+        </small>
+
+    </article>
+
+{% else %}
+
+    <p class="muted">Henüz değerlendirme yapılmamış.</p>
+
+{% endfor %}
+
+<div class="section-heading">
+
+    <h2>Coğrafi konum</h2>
+
+    <span id="coordinates"
+          class="coordinate-label">
+    </span>
+
+</div>
+
+<div id="locationMap"
+     class="location-map"
+     data-place-id="{{ place.place_id }}">
+</div>
+
+{% endblock %}
