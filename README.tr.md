@@ -20,6 +20,25 @@ Runaway, Letterboxd konseptinden ilham alan, mekân odaklı bir sosyal günlük 
 - Şehir veya turistik nokta ziyaretlerinde üst coğrafi konumların otomatik kaydedilmesi.
 - Yönetici onay sistemiyle yeni yer ekleme.
 
+## Ekran Görüntüleri
+
+### Ana Sayfa
+
+![Ana Sayfa](docs/screenshots/home.png)
+
+### Atlas
+
+![Atlas](docs/screenshots/atlas.png)
+
+| Kişisel Pasaport | Kişisel Dünya Haritası |
+|---|---|
+| ![Pasaport](docs/screenshots/passport.png) | ![Dünya Haritası](docs/screenshots/map.png) |
+
+| Kriter Puanları | Yer Karşılaştırması |
+|---|---|
+| ![Kriter Puanları](docs/screenshots/deatils.png) | ![Karşılaştırma](docs/screenshots/comparison.png) |
+
+
 ## Kullanılan Teknolojiler
 
 | Bileşen | Teknoloji |

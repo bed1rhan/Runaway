@@ -20,6 +20,24 @@ Runaway is a place-oriented social diary inspired by the concept of Letterboxd. 
 - Automatically register parent locations when visiting a city or landmark.
 - Submit new places through an administrator approval system.
 
+## Screenshots
+
+### Home
+
+![Home](docs/screenshots/home.png)
+
+### Atlas
+
+![Atlas](docs/screenshots/atlas.png)
+
+| Personal Passport | Personal World Map |
+|---|---|
+| ![Passport](docs/screenshots/passport.png) | ![World Map](docs/screenshots/map.png) |
+
+| Rating Criteria | Place Comparison |
+|---|---|
+| ![Rating Criteria](docs/screenshots/deatils.png) | ![Comparison](docs/screenshots/comparison.png) |
+
 ## Technology Stack
 
 | Component | Technology |
